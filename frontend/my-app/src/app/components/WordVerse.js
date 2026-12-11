@@ -18,7 +18,7 @@ The answer must match both the thread and context and must not repeat the starte
 Reply ONLY with "1" if valid, otherwise "0".
 `;
 
-export default function WordVerse({ thread }) {
+export default function WordVerse({ thread, gameDurationSeconds = 300 }) {
   const [clues, setClues] = useState([]);
   const [remainingIndices, setRemainingIndices] = useState([]);
   const [currentPair, setCurrentPair] = useState(["", ""]);
@@ -27,7 +27,7 @@ export default function WordVerse({ thread }) {
   const [isCorrect, setIsCorrect] = useState(null);
   const [correctAnswer, setCorrectAnswer] = useState("");
   const [score, setScore] = useState(0);
-  const [timer, setTimer] = useState(300);
+  const [timer, setTimer] = useState(gameDurationSeconds);
   const [gameOver, setGameOver] = useState(false);
   const [serialCount, setSerialCount] = useState(1);
   const [isGameReady, setIsGameReady] = useState(false);
@@ -197,7 +197,7 @@ export default function WordVerse({ thread }) {
   }, [input, isCorrect, currentPair, currentContext, thread, serialCount, setNextPair]);
 
   const handleReset = useCallback(() => {
-    setTimer(60);
+    setTimer(gameDurationSeconds);
     setScore(0);
     setSerialCount(1);
     setGameOver(false);
@@ -216,7 +216,7 @@ export default function WordVerse({ thread }) {
     setLoadProgress(0);
     initializedRef.current = false;
     initialize();
-  }, [initialize]);
+  }, [initialize, gameDurationSeconds]);
 
   useEffect(() => {
     if (!initializedRef.current) {
@@ -245,7 +245,7 @@ export default function WordVerse({ thread }) {
     if (timer === 0 && !gameOverTriggeredRef.current) {
       handleGameOverPrep();
     } else if (isGameReady && !gameOver) {
-      const interval = setInterval(() => setTimer((prev) => prev - 1), 750);
+      const interval = setInterval(() => setTimer((prev) => Math.max(0, prev - 1)), 1000);
       return () => clearInterval(interval);
     }
   }, [timer, isGameReady, gameOver, handleGameOverPrep]);
