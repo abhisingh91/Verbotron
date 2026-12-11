@@ -4,9 +4,9 @@ export const runtime = "nodejs";
 
 export async function POST(request) {
   try {
-    const { prompt } = await request.json();
+    const { prompt, task = "check" } = await request.json();
 
-    if (typeof prompt !== "string" || !prompt.trim()) {
+    if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 12000) {
       return NextResponse.json({ error: "A prompt is required." }, { status: 400 });
     }
 
@@ -16,6 +16,7 @@ export async function POST(request) {
     }
 
     const recommendedModel = "gemini-3.5-flash-lite";
+    const maxOutputTokens = task === "generate" ? 512 : 8;
     const configuredModel = process.env.GEMINI_MODEL;
     const modelsToTry = [...new Set([recommendedModel, configuredModel].filter(Boolean))];
     let response;
@@ -29,9 +30,10 @@ export async function POST(request) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             contents: [{ role: "user", parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.2, maxOutputTokens: 1024 }
+            generationConfig: { temperature: 0, maxOutputTokens }
           }),
-          cache: "no-store"
+          cache: "no-store",
+          signal: AbortSignal.timeout(25000)
         }
       );
       data = await response.json();
