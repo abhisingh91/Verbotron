@@ -51,18 +51,14 @@ export default function VocabHit({ category, gameDurationSeconds = 300 }) {
     setLoadProgress(0);
     let currentProgress = 0;
     try {
-      await new Promise((resolve) => setTimeout(resolve, getRandomInterval(150, 300)));
       currentProgress = generateRandomProgress(currentProgress, 20);
       setLoadProgress(currentProgress);
-      await new Promise((resolve) => setTimeout(resolve, getRandomInterval(100, 250)));
       currentProgress = generateRandomProgress(currentProgress, 40);
       setLoadProgress(currentProgress);
       chatRef.current = createAIChat(initialPrompt);
-      await new Promise((resolve) => setTimeout(resolve, getRandomInterval(200, 350)));
       currentProgress = generateRandomProgress(currentProgress, 60);
       setLoadProgress(currentProgress);
 
-      await new Promise((resolve) => setTimeout(resolve, getRandomInterval(150, 300)));
       currentProgress = generateRandomProgress(currentProgress, 80);
       setLoadProgress(currentProgress);
       const res = await fetch("/data/vocabHit.json", { cache: "no-store" });
@@ -70,23 +66,17 @@ export default function VocabHit({ category, gameDurationSeconds = 300 }) {
       const vocabData = await res.json();
       const filteredClues = vocabData.filter((item) => item.category === category);
 
-      await new Promise((resolve) => setTimeout(resolve, getRandomInterval(100, 200)));
       currentProgress = generateRandomProgress(currentProgress, 90);
       setLoadProgress(currentProgress);
       setClues(filteredClues);
       setRemainingIndices(filteredClues.map((_, i) => i));
 
-      await new Promise((resolve) => setTimeout(resolve, getRandomInterval(200, 400)));
       setLoadProgress(100);
-      await new Promise((resolve) => setTimeout(resolve, 800));
       setCountdown(3);
     } catch (error) {
       console.error("Error initializing:", error);
-      await new Promise((resolve) => setTimeout(resolve, getRandomInterval(150, 300)));
       setLoadProgress(90);
-      await new Promise((resolve) => setTimeout(resolve, getRandomInterval(100, 200)));
       setLoadProgress(100);
-      await new Promise((resolve) => setTimeout(resolve, 800));
       setCountdown(3);
     }
   }, [category]);
@@ -100,19 +90,16 @@ export default function VocabHit({ category, gameDurationSeconds = 300 }) {
     let currentProgress = 0;
 
     try {
-      await new Promise((resolve) => setTimeout(resolve, getRandomInterval(100, 250)));
       currentProgress = generateRandomProgress(currentProgress, 25);
       setLoadProgress(currentProgress);
       if (roundResults.length > 0) {
         const words = roundResults.map((r) => r.correctWord).join(",");
-        await new Promise((resolve) => setTimeout(resolve, getRandomInterval(150, 300)));
-        currentProgress = generateRandomProgress(currentProgress, 50);
+          currentProgress = generateRandomProgress(currentProgress, 50);
         setLoadProgress(currentProgress);
         const sentenceResponse = await chatRef.current.sendMessage(
           `Generate Sentences: Words: "${words}", Category: "${category}"`
         );
-        await new Promise((resolve) => setTimeout(resolve, getRandomInterval(100, 200)));
-        currentProgress = generateRandomProgress(currentProgress, 75);
+          currentProgress = generateRandomProgress(currentProgress, 75);
         setLoadProgress(currentProgress);
         const sentences = ((await sentenceResponse.response.text()).trim()).split("|");
         setRoundResults((prev) =>
@@ -122,30 +109,22 @@ export default function VocabHit({ category, gameDurationSeconds = 300 }) {
           }))
         );
       }
-      await new Promise((resolve) => setTimeout(resolve, getRandomInterval(150, 250)));
       currentProgress = generateRandomProgress(currentProgress, 90);
       setLoadProgress(currentProgress);
-      await new Promise((resolve) => setTimeout(resolve, 600));
       setLoadProgress(100);
-      await new Promise((resolve) => setTimeout(resolve, 800));
     } catch (error) {
       console.error("Sentence generation error:", error);
       setRoundResults((prev) =>
         prev.map((r) => ({ ...r, sentence: "N/A" }))
       );
-      await new Promise((resolve) => setTimeout(resolve, getRandomInterval(150, 250)));
       currentProgress = generateRandomProgress(currentProgress, 90);
       setLoadProgress(currentProgress);
-      await new Promise((resolve) => setTimeout(resolve, 600));
       setLoadProgress(100);
-      await new Promise((resolve) => setTimeout(resolve, 800));
     }
 
     setShowTransition(false);
     setGameOver(true);
-    setTimeout(() => {
-      gameOverTriggeredRef.current = false;
-    }, 0);
+    
   }, [roundResults, category]);
 
   const setNextClue = useCallback(() => {
@@ -171,22 +150,9 @@ export default function VocabHit({ category, gameDurationSeconds = 300 }) {
       const now = new Date();
       const timeString = `${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}`;
 
-      let checkResponse;
-      try {
-        checkResponse = await chatRef.current.sendMessage(
-          `Check Answer: Clue: "${currentClue.clue}", Input: "${input}", Category: "${category}"`
-        );
-      } catch (error) {
-        if (error.message.includes("429") || error.message.includes("rate limit")) {
-          console.warn("Rate limit hit, retrying after 1s...");
-          await new Promise((resolve) => setTimeout(resolve, 1000));
-          checkResponse = await chatRef.current.sendMessage(
-            `Check Answer: Clue: "${currentClue.clue}", Input: "${input}", Category: "${category}"`
-          );
-        } else {
-          throw error;
-        }
-      }
+      const checkResponse = await chatRef.current.sendMessage(
+        `Check Answer: Clue: "${currentClue.clue}", Input: "${input}", Category: "${category}"`
+      );
 
       const aiReply = (await checkResponse.response.text()).trim();
       const isAnswerCorrect = aiReply === "1";
@@ -503,7 +469,7 @@ export default function VocabHit({ category, gameDurationSeconds = 300 }) {
               <p className="text-[18px] md:text-[20px] font-orbitron text-amber-400 tracking-wider h-[28px] md:h-[32px]">
                 {countdown === null && (
                   <>
-                    {formatTime(timer)}
+                    {timer}
                     <span className="text-amber-400 text-[14px] md:text-[16px]">-vir</span>
                   </>
                 )}
