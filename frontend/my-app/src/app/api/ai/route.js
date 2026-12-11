@@ -38,8 +38,7 @@ export async function POST(request) {
 
       if (response.ok) break;
 
-      const modelUnavailable = [400, 404].includes(response.status) &&
-        /model|not found|no longer available|not supported/i.test(data?.error?.message || "");
+      const modelUnavailable = /model|not found|no longer available|not supported/i.test(data?.error?.message || "");
       const hasFallback = model !== recommendedModel && modelsToTry.includes(recommendedModel);
       if (!modelUnavailable || !hasFallback) break;
 
