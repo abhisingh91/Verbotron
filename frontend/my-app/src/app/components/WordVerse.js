@@ -25,6 +25,7 @@ export default function WordVerse({ thread, gameDurationSeconds = 300 }) {
   const [currentContext, setCurrentContext] = useState("");
   const [input, setInput] = useState("");
   const [isCorrect, setIsCorrect] = useState(null);
+  const [loading, setLoading] = useState(false);
   const [correctAnswer, setCorrectAnswer] = useState("");
   const [score, setScore] = useState(0);
   const [timer, setTimer] = useState(gameDurationSeconds);
@@ -98,23 +99,15 @@ export default function WordVerse({ thread, gameDurationSeconds = 300 }) {
     setShowTransition(true);
     setLoadProgress(0);
 
-    await new Promise((resolve) => setTimeout(resolve, getRandomInterval(100, 250)));
     setLoadProgress(generateRandomProgress(0, 25)); // 5-25%
-    await new Promise((resolve) => setTimeout(resolve, getRandomInterval(150, 300)));
     setLoadProgress(generateRandomProgress(25, 50)); // 30-50%
-    await new Promise((resolve) => setTimeout(resolve, getRandomInterval(100, 200)));
     setLoadProgress(generateRandomProgress(50, 75)); // 55-75%
-    await new Promise((resolve) => setTimeout(resolve, getRandomInterval(150, 250)));
     setLoadProgress(generateRandomProgress(75, 90)); // 80-90%
-    await new Promise((resolve) => setTimeout(resolve, 600));
     setLoadProgress(100);
-    await new Promise((resolve) => setTimeout(resolve, 800));
 
     setShowTransition(false);
     setGameOver(true);
-    setTimeout(() => {
-      gameOverTriggeredRef.current = false;
-    }, 0);
+
   }, []);
 
   const setNextPair = useCallback(() => {
@@ -136,7 +129,8 @@ export default function WordVerse({ thread, gameDurationSeconds = 300 }) {
 
 
   const handleSubmit = useCallback(async () => {
-    if (!input.trim() || !chatRef.current || isCorrect !== null) return;
+    if (!input.trim() || !chatRef.current || isCorrect !== null || loading) return;
+    setLoading(true);
     setIsCorrect(null);
 
     const now = new Date();
@@ -173,7 +167,8 @@ export default function WordVerse({ thread, gameDurationSeconds = 300 }) {
       setTimeout(() => {
         setSerialCount((prev) => prev + 1);
         setNextPair();
-      }, 800);
+        setLoading(false);
+      }, 350);
     } catch (error) {
       console.error("Chat error:", error);
       setIsCorrect(false);
@@ -195,7 +190,7 @@ export default function WordVerse({ thread, gameDurationSeconds = 300 }) {
         setNextPair();
       }, 800);
     }
-  }, [input, isCorrect, currentPair, currentContext, thread, serialCount, setNextPair]);
+  }, [input, isCorrect, currentPair, currentContext, thread, serialCount, loading, setNextPair]);
 
   const handleReset = useCallback(() => {
     setTimer(gameDurationSeconds);
