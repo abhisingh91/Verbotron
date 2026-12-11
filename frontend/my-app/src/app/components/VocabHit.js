@@ -582,7 +582,7 @@ export default function VocabHit({ category, gameDurationSeconds = 300 }) {
                   value={countdown === null ? input : ""}
                   onChange={(e) => {
                     const value = e.target.value;
-                    if (value.length <= 20) setInput(value);
+                    if (value.length <= 40) setInput(value);
                   }}
                   onKeyPress={(e) => e.key === "Enter" && handleSubmit()}
                   disabled={loading || isCorrect !== null || countdown !== null}
