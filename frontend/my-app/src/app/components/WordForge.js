@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
-import { createAIChat } from "../lib/askAI";
+import { createAIChat, isAIAnswerPositive } from "../lib/askAI";
 
 const prompt = `
 You are an AI expert assisting in a vocabulary game with two tasks, where context should feel realistic and story-like:
@@ -11,7 +11,7 @@ You are an AI expert assisting in a vocabulary game with two tasks, where contex
    - Uses the word correctly according to the task prefix ("Literal:" for dictionary meaning, "Figurative:" for metaphorical/idiomatic use),
    - Logically continues or deepens the context of the paragraph (like a believable next line in a real-world scenario),
    - Is a complete sentence (not a phrase), grammatically correct, and natural-sounding.
-   Otherwise, reply "0".
+   Accept reasonable alternative phrasing when it meets the meaning and context. Do not reject a sentence for stylistic differences alone. Otherwise, reply "0".
 
 2. **Generate Sentences**: For a list of paragraphs "{paragraph1},{paragraph2},...,{paragraphN}" and a list of words "{word1},{word2},...,{wordN}", return a list of realistic, complete sentences (max 10 words each) that:
    - Use each word appropriately based on the task prefix ("Literal" or "Figurative"),
@@ -58,19 +58,9 @@ export default function WordForge({ style, gameDurationSeconds = 300 }) {
       setIsGameReady(false);
       setLoadProgress(0);
       try {
-        await new Promise((resolve) => setTimeout(resolve, getRandomInterval(150, 300)));
-        setLoadProgress(generateRandomProgress(0, 20));
-        await new Promise((resolve) => setTimeout(resolve, getRandomInterval(100, 250)));
-        setLoadProgress(generateRandomProgress(20, 40));
+        setLoadProgress(20);
         chatRef.current = createAIChat(prompt);
-    
-        await new Promise((resolve) => setTimeout(resolve, getRandomInterval(200, 350)));
-        setLoadProgress(generateRandomProgress(40, 60));
-        await new Promise((resolve) => setTimeout(resolve, getRandomInterval(150, 300)));
-        setLoadProgress(generateRandomProgress(60, 80));
-    
-        await new Promise((resolve) => setTimeout(resolve, getRandomInterval(100, 200)));
-        setLoadProgress(generateRandomProgress(80, 90));
+        setLoadProgress(50);
         const res = await fetch("/data/wordForge.json", { cache: "no-store" });
         if (!res.ok) throw new Error("Failed to fetch challenges");
         const fetchedChallenges = await res.json();
@@ -79,17 +69,11 @@ export default function WordForge({ style, gameDurationSeconds = 300 }) {
           Array.from({ length: fetchedChallenges[style].length }, (_, i) => i)
         );
     
-        await new Promise((resolve) => setTimeout(resolve, getRandomInterval(200, 400)));
         setLoadProgress(100);
-        await new Promise((resolve) => setTimeout(resolve, 800));
         setCountdown(3);
       } catch (error) {
         console.error("Error initializing:", error);
-        await new Promise((resolve) => setTimeout(resolve, getRandomInterval(150, 300)));
-        setLoadProgress(generateRandomProgress(loadProgress, 90));
-        await new Promise((resolve) => setTimeout(resolve, getRandomInterval(100, 200)));
         setLoadProgress(100);
-        await new Promise((resolve) => setTimeout(resolve, 800));
         setCountdown(3);
       }
     }, [style, loadProgress]);
@@ -172,8 +156,8 @@ export default function WordForge({ style, gameDurationSeconds = 300 }) {
       const response = await chatRef.current.sendMessage(
         `${style === "literal" ? "Literal" : "Figurative"}: 1. Check Fit: ${formattedPrompt} | Sentence: "${sentence}"`
       );
-      const aiReply = (await response.response.text()).trim();
-      const isCorrect = aiReply === "1";
+      const aiReply = await response.response.text();
+      const isCorrect = isAIAnswerPositive(aiReply);
 
       setRoundResults((prev) => [
         ...prev,
