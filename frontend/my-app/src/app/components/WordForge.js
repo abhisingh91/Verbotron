@@ -20,7 +20,7 @@ You are an AI expert assisting in a vocabulary game with two tasks, where contex
 Return in the format: "sentence1|sentence2|...|sentenceN".
 `;
 
-export default function WordForge({ style }) {
+export default function WordForge({ style, gameDurationSeconds = 300 }) {
   const [paragraph, setParagraph] = useState("");
   const [word, setWord] = useState("");
   const [sentence, setSentence] = useState("");
@@ -28,7 +28,7 @@ export default function WordForge({ style }) {
   const [loading, setLoading] = useState(false);
   const [round, setRound] = useState(1);
   const [score, setScore] = useState(0);
-  const [timer, setTimer] = useState(300);
+  const [timer, setTimer] = useState(gameDurationSeconds);
   const [gameOver, setGameOver] = useState(false);
   const [isGameReady, setIsGameReady] = useState(false);
   const [showTransition, setShowTransition] = useState(false);
@@ -255,7 +255,7 @@ export default function WordForge({ style }) {
   }, [sentence, word, paragraph, loading, round, style, setNextChallenge]);
 
   const handleReset = useCallback(() => {
-    setTimer(60);
+    setTimer(gameDurationSeconds);
     setScore(0);
     setRound(1);
     setGameOver(false);
@@ -274,7 +274,7 @@ export default function WordForge({ style }) {
     setLoadProgress(0);
     initializedRef.current = false;
     initialize();
-  }, [initialize]);
+  }, [initialize, gameDurationSeconds]);
 
   useEffect(() => {
     if (!initializedRef.current) {
@@ -303,7 +303,7 @@ export default function WordForge({ style }) {
     if (timer === 0 && !gameOverTriggeredRef.current) {
       handleGameOverPrep();
     } else if (isGameReady && !gameOver) {
-      const interval = setInterval(() => setTimer((prev) => prev - 1), 750);
+      const interval = setInterval(() => setTimer((prev) => Math.max(0, prev - 1)), 1000);
       return () => clearInterval(interval);
     }
   }, [timer, isGameReady, gameOver, handleGameOverPrep]);
