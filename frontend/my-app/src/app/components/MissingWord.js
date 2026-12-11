@@ -2,14 +2,14 @@
 
 import { useState, useEffect } from "react";
 
-export default function MissingWord({ difficulty }) {
+export default function MissingWord({ difficulty, gameDurationSeconds = 300 }) {
   const [sentences, setSentences] = useState([]);
   const [remainingIndices, setRemainingIndices] = useState([]);
   const [randomSentence, setRandomSentence] = useState(null);
   const [selected, setSelected] = useState(null);
   const [isCorrect, setIsCorrect] = useState(null);
   const [score, setScore] = useState(0);
-  const [timer, setTimer] = useState(60);
+  const [timer, setTimer] = useState(gameDurationSeconds);
   const [gameOver, setGameOver] = useState(false);
   const [serialCount, setSerialCount] = useState(1);
   const [isDataFetched, setIsDataFetched] = useState(false);
