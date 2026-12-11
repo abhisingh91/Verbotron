@@ -622,7 +622,7 @@ export default function WordForge({ style, gameDurationSeconds = 300 }) {
                   value={countdown === null ? sentence : ""}
                   onChange={(e) => {
                     const value = e.target.value;
-                    if (/^[a-zA-Z\s.,!?]*$/.test(value) && value.length <= 70) {
+                    if (/^[\p{L}\p{M}\s.,!?'-]*$/u.test(value) && value.length <= 240) {
                       setSentence(value);
                     }
                   }}
