@@ -25,5 +25,5 @@ export function createAIChat(systemPrompt = "") {
 
 export function isAIAnswerPositive(value) {
   const normalized = String(value || "").trim().toLowerCase();
-  return /^(1|yes|valid|correct)(?:\\b|[.!,:;])/i.test(normalized);
+  return /^(1|yes|valid|correct)(?:\b|[.!,:;])/i.test(normalized);
 }
