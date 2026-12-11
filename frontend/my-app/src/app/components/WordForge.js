@@ -117,7 +117,7 @@ export default function WordForge({ style }) {
             response = await chatRef.current.sendMessage(
               `${style === "literal" ? "Literal" : "Figurative"}: 2. Generate Sentences: Paragraphs: "${paragraphs}" | Words: "${words}"`
             );
-            const text = (await response.response.text().trim());
+            const text = ((await response.response.text()).trim());
             if (text.includes("|") && text.split("|").every(s => s.trim().length > 0)) {
               break;
             }
@@ -137,7 +137,7 @@ export default function WordForge({ style }) {
         }
 
         if (response) {
-          const aiSentences = (await response.response.text().trim()).split("|");
+          const aiSentences = ((await response.response.text()).trim()).split("|");
           setRoundResults((prev) =>
             prev.map((r, i) => ({
               ...r,
@@ -207,7 +207,7 @@ export default function WordForge({ style }) {
       const response = await chatRef.current.sendMessage(
         `${style === "literal" ? "Literal" : "Figurative"}: 1. Check Fit: ${formattedPrompt} | Sentence: "${sentence}"`
       );
-      const aiReply = await response.response.text().trim();
+      const aiReply = (await response.response.text()).trim();
       const isCorrect = aiReply === "1";
 
       setRoundResults((prev) => [
