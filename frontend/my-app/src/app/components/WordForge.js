@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { createAIChat } from "../lib/askAI";
 
 const prompt = `
 You are an AI expert assisting in a vocabulary game with two tasks, where context should feel realistic and story-like:
@@ -46,9 +46,6 @@ export default function WordForge({ style }) {
   const logLargeRef = useRef(null);
   const logSmallRef = useRef(null);
 
-  const genAI = new GoogleGenerativeAI(process.env.NEXT_PUBLIC_GEMINI_API_KEY);
-  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
   const generateRandomProgress = (current, max = 90) => {
     const increment = Math.floor(Math.random() * 15) + 5;
     return Math.min(current + increment, max);
@@ -65,19 +62,7 @@ export default function WordForge({ style }) {
         setLoadProgress(generateRandomProgress(0, 20));
         await new Promise((resolve) => setTimeout(resolve, getRandomInterval(100, 250)));
         setLoadProgress(generateRandomProgress(20, 40));
-        const chat = await model.startChat({
-          history: [{ role: "user", parts: [{ text: prompt }] }],
-        });
-        chatRef.current = chat;
-    
-        // Warm up AI with a test call
-        try {
-          await chat.sendMessage(
-            `${style === "literal" ? "Literal" : "Figurative"}: 1. Check Fit: Paragraph: "The forest whispered secrets through rustling leaves." | Word: "signal" | Sentence: "A faint signal flickered in the distance."`
-          );
-        } catch (error) {
-          console.warn("Test call failed, proceeding:", error);
-        }
+        chatRef.current = createAIChat(prompt);
     
         await new Promise((resolve) => setTimeout(resolve, getRandomInterval(200, 350)));
         setLoadProgress(generateRandomProgress(40, 60));
