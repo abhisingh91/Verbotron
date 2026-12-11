@@ -16,6 +16,7 @@ export default function Home() {
   const [style, setStyle] = useState(null);
   const [category, setCategory] = useState(null);
   const [thread, setThread] = useState(null);
+  const [gameDurationSeconds, setGameDurationSeconds] = useState(300);
   const [direction, setDirection] = useState(1);
   const [verbotronMessage, setVerbotronMessage] = useState("");
 
@@ -270,6 +271,8 @@ export default function Home() {
           style={style}
           category={category}
           thread={thread}
+          gameDurationSeconds={gameDurationSeconds}
+          handleDurationChange={setGameDurationSeconds}
           handleDifficultyChange={handleDifficultyChange}
           handleStyleChange={handleStyleChange}
           handleCategoryChange={handleCategoryChange}
