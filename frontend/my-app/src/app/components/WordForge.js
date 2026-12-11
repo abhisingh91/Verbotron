@@ -29,7 +29,6 @@ export default function WordForge({ style, gameDurationSeconds = 300 }) {
   const [round, setRound] = useState(1);
   const [score, setScore] = useState(0);
   const [timer, setTimer] = useState(gameDurationSeconds);
-  const formatTime = (seconds) => `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
   const [gameOver, setGameOver] = useState(false);
   const [isGameReady, setIsGameReady] = useState(false);
   const [showTransition, setShowTransition] = useState(false);
@@ -103,75 +102,40 @@ export default function WordForge({ style, gameDurationSeconds = 300 }) {
     setLoadProgress(0);
 
     try {
-      await new Promise((resolve) => setTimeout(resolve, getRandomInterval(100, 250)));
       setLoadProgress(generateRandomProgress(0, 25));
       if (roundResults.length > 0) {
         const words = roundResults.map((r) => r.word).join(",");
         const paragraphs = roundResults.map((r) => r.paragraph).join(",");
-        await new Promise((resolve) => setTimeout(resolve, getRandomInterval(150, 300)));
-        setLoadProgress(generateRandomProgress(25, 50));
+          setLoadProgress(generateRandomProgress(25, 50));
 
-        let response;
-        let retries = 0;
-        while (retries < 2) {
-          try {
-            response = await chatRef.current.sendMessage(
-              `${style === "literal" ? "Literal" : "Figurative"}: 2. Generate Sentences: Paragraphs: "${paragraphs}" | Words: "${words}"`
-            );
-            const text = ((await response.response.text()).trim());
-            if (text.includes("|") && text.split("|").every(s => s.trim().length > 0)) {
-              break;
-            }
-            throw new Error("Malformed response");
-          } catch (error) {
-            console.warn(`Generate Sentences retry ${retries + 1}:`, error);
-            retries++;
-            if (retries === 2) {
-              console.error("Failed to generate valid sentences after retries");
-              setRoundResults((prev) =>
-                prev.map((r) => ({ ...r, aiSentence: "N/A" }))
-              );
-              break;
-            }
-            await new Promise((resolve) => setTimeout(resolve, 2000));
-          }
-        }
+        const response = await chatRef.current.sendMessage(
+          `${style === "literal" ? "Literal" : "Figurative"}: 2. Generate Sentences: Paragraphs: "${paragraphs}" | Words: "${words}"`
+        );
+        const generatedText = (await response.response.text()).trim();
+        const aiSentences = generatedText.split("|");
+        setRoundResults((prev) =>
+          prev.map((r, i) => ({
+            ...r,
+            aiSentence: aiSentences[i]?.trim() || "N/A",
+          }))
+        );
 
-        if (response) {
-          const aiSentences = ((await response.response.text()).trim()).split("|");
-          setRoundResults((prev) =>
-            prev.map((r, i) => ({
-              ...r,
-              aiSentence: aiSentences[i]?.trim() || "N/A",
-            }))
-          );
-        }
-
-        await new Promise((resolve) => setTimeout(resolve, getRandomInterval(100, 200)));
-        setLoadProgress(generateRandomProgress(50, 75));
+          setLoadProgress(generateRandomProgress(50, 75));
       }
-      await new Promise((resolve) => setTimeout(resolve, getRandomInterval(150, 250)));
       setLoadProgress(generateRandomProgress(75, 90));
-      await new Promise((resolve) => setTimeout(resolve, 600));
       setLoadProgress(100);
-      await new Promise((resolve) => setTimeout(resolve, 800));
     } catch (error) {
       console.error("Error generating AI sentences:", error);
       setRoundResults((prev) =>
         prev.map((r) => ({ ...r, aiSentence: "N/A" }))
       );
-      await new Promise((resolve) => setTimeout(resolve, getRandomInterval(150, 250)));
       setLoadProgress(generateRandomProgress(75, 90));
-      await new Promise((resolve) => setTimeout(resolve, 600));
       setLoadProgress(100);
-      await new Promise((resolve) => setTimeout(resolve, 800));
     }
 
     setShowTransition(false);
     setGameOver(true);
-    setTimeout(() => {
-      gameOverTriggeredRef.current = false;
-    }, 0);
+
   }, [roundResults, style]);
 
   const setNextChallenge = useCallback(() => {
@@ -231,7 +195,7 @@ export default function WordForge({ style, gameDurationSeconds = 300 }) {
       setTimeout(() => {
         setRound((prev) => prev + 1);
         setNextChallenge();
-      }, 800);
+      }, 350);
     } catch (error) {
       console.error("Error checking sentence:", error);
       setRoundResults((prev) => [
@@ -544,7 +508,7 @@ export default function WordForge({ style, gameDurationSeconds = 300 }) {
               <p className="text-[18px] md:text-[20px] font-orbitron text-pink-400 tracking-wider h-[28px] md:h-[32px]">
                 {countdown === null && (
                   <>
-                    {formatTime(timer)}
+                    {timer}
                     <span className="text-pink-400 text-[14px] md:text-[16px]">-vir</span>
                   </>
                 )}
