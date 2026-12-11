@@ -149,15 +149,13 @@ export default function VocabHit({ category, gameDurationSeconds = 300 }) {
       const now = new Date();
       const timeString = `${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}`;
 
-      const checkResponse = await chatRef.current.sendMessage(
-        `Check Answer: Clue: "${currentClue.clue}", Input: "${input}", Category: "${category}"`
-      );
-
-      const aiReply = await checkResponse.response.text();
       const normalizedInput = input.trim().toLocaleLowerCase().replace(/[.!?]+$/, "");
       const normalizedAnswer = currentClue.word.trim().toLocaleLowerCase();
-      const isAnswerCorrect =
-        normalizedInput === normalizedAnswer || isAIAnswerPositive(aiReply);
+      const isAnswerCorrect = normalizedInput === normalizedAnswer
+        ? true
+        : isAIAnswerPositive(await (await chatRef.current.sendMessage(
+            `Check Answer: Clue: "${currentClue.clue}", Input: "${input}", Category: "${category}"`
+          )).response.text());
       setIsCorrect(isAnswerCorrect);
       setCorrectAnswer(currentClue.word);
 
