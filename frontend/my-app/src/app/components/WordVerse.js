@@ -591,7 +591,7 @@ export default function WordVerse({ thread, gameDurationSeconds = 300 }) {
                   value={input}
                   onChange={(e) => {
                     const value = e.target.value;
-                    if (/^[\\p{L}\\p{M}\\s'-]*$/u.test(value) && value.length <= 40) {
+                    if (/^[\p{L}\p{M}\s'-]*$/u.test(value) && value.length <= 40) {
                       setInput(value);
                       setCurrentPair((prev) => [prev[0], value]);
                     }
