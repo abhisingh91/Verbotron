@@ -1,8 +1,8 @@
-export async function askAI(prompt) {
+export async function askAI(prompt, task = "check") {
   const response = await fetch("/api/ai", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ prompt }),
+    body: JSON.stringify({ prompt, task }),
   });
 
   const data = await response.json();
@@ -12,14 +12,13 @@ export async function askAI(prompt) {
   return data.text || "";
 }
 
-// Keeps the existing game components' chat interface while sending requests
-// through the server, where the Gemini API key remains private.
+// Preserve the existing game-component interface while keeping requests task-sized.
 export function createAIChat(systemPrompt = "") {
   return {
-    sendMessage: async (message) => ({
-      response: {
-        text: async () => askAI([systemPrompt, message].filter(Boolean).join("\n\n")),
-      },
-    }),
+    sendMessage: async (message) => {
+      const task = /generate sentences/i.test(message) ? "generate" : "check";
+      const text = await askAI([systemPrompt, message].filter(Boolean).join("\n\n"), task);
+      return { response: { text: async () => text } };
+    },
   };
 }
