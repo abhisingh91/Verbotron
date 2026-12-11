@@ -2,14 +2,14 @@
 
 import { useState, useEffect } from "react";
 
-export default function MissingWord({ difficulty }) {
+export default function MissingWord({ difficulty, gameDurationSeconds = 300 }) {
   const [sentences, setSentences] = useState([]);
   const [remainingIndices, setRemainingIndices] = useState([]);
   const [randomSentence, setRandomSentence] = useState(null);
   const [selected, setSelected] = useState(null);
   const [isCorrect, setIsCorrect] = useState(null);
   const [score, setScore] = useState(0);
-  const [timer, setTimer] = useState(60);
+  const [timer, setTimer] = useState(gameDurationSeconds);
   const [gameOver, setGameOver] = useState(false);
   const [serialCount, setSerialCount] = useState(1);
   const [isDataFetched, setIsDataFetched] = useState(false);
@@ -66,7 +66,7 @@ export default function MissingWord({ difficulty }) {
       setGameOver(true);
     } else if (isGameReady) {
       const interval = setInterval(() => {
-        setTimer((prevTimer) => prevTimer - 1);
+        setTimer((prevTimer) => Math.max(0, prevTimer - 1));
       }, 1000);
 
       return () => clearInterval(interval);
@@ -109,7 +109,7 @@ export default function MissingWord({ difficulty }) {
   }, [randomSentence]);
 
   const handleReset = () => {
-    setTimer(60);
+    setTimer(gameDurationSeconds);
     setScore(0);
     setGameOver(false);
     setSerialCount(1);
@@ -226,7 +226,7 @@ export default function MissingWord({ difficulty }) {
             {difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}
           </div>
           <div className="px-4 py-1 bg-gray-800 bg-opacity-50 rounded-md border border-gray-700 text-gray-300 text-lg">
-            ⏳ {timer}s
+            ⏳ {Math.floor(timer / 60).toString().padStart(2, "0")}:{(timer % 60).toString().padStart(2, "0")}
           </div>
         </div>
         <div className="relative w-full min-h-[150px] bg-cyan-950 bg-opacity-30 border border-cyan-800 rounded-md flex items-center justify-center px-6 mb-6 text-center shadow-inner">

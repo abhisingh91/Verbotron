@@ -15,26 +15,41 @@ export async function POST(request) {
       return NextResponse.json({ error: "GEMINI_API_KEY is not configured on the server." }, { status: 500 });
     }
 
-    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.2, maxOutputTokens: 256 }
-        }),
-        cache: "no-store"
-      }
-    );
+    const recommendedModel = "gemini-3.5-flash-lite";
+    const configuredModel = process.env.GEMINI_MODEL;
+    const modelsToTry = [...new Set([recommendedModel, configuredModel].filter(Boolean))];
+    let response;
+    let data;
 
-    const data = await response.json();
-    if (!response.ok) {
+    for (const model of modelsToTry) {
+      response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.2, maxOutputTokens: 1024 }
+          }),
+          cache: "no-store"
+        }
+      );
+      data = await response.json();
+
+      if (response.ok) break;
+
+      const modelUnavailable = /model|not found|no longer available|not supported/i.test(data?.error?.message || "");
+      const hasNextModel = modelsToTry.indexOf(model) < modelsToTry.length - 1;
+      if (!modelUnavailable || !hasNextModel) break;
+
+      console.warn(`Configured Gemini model "${model}" unavailable; retrying with ${recommendedModel}.`);
+    }
+
+    if (!response?.ok) {
       console.error("Gemini API error:", data);
       return NextResponse.json(
         { error: data?.error?.message || "Gemini request failed." },
-        { status: response.status }
+        { status: response?.status || 502 }
       );
     }
 

@@ -20,7 +20,7 @@ You are an AI expert assisting in a vocabulary game with two tasks, where contex
 Return in the format: "sentence1|sentence2|...|sentenceN".
 `;
 
-export default function WordForge({ style }) {
+export default function WordForge({ style, gameDurationSeconds = 300 }) {
   const [paragraph, setParagraph] = useState("");
   const [word, setWord] = useState("");
   const [sentence, setSentence] = useState("");
@@ -28,7 +28,8 @@ export default function WordForge({ style }) {
   const [loading, setLoading] = useState(false);
   const [round, setRound] = useState(1);
   const [score, setScore] = useState(0);
-  const [timer, setTimer] = useState(300);
+  const [timer, setTimer] = useState(gameDurationSeconds);
+  const formatTime = (seconds) => `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
   const [gameOver, setGameOver] = useState(false);
   const [isGameReady, setIsGameReady] = useState(false);
   const [showTransition, setShowTransition] = useState(false);
@@ -255,7 +256,7 @@ export default function WordForge({ style }) {
   }, [sentence, word, paragraph, loading, round, style, setNextChallenge]);
 
   const handleReset = useCallback(() => {
-    setTimer(60);
+    setTimer(gameDurationSeconds);
     setScore(0);
     setRound(1);
     setGameOver(false);
@@ -274,7 +275,7 @@ export default function WordForge({ style }) {
     setLoadProgress(0);
     initializedRef.current = false;
     initialize();
-  }, [initialize]);
+  }, [initialize, gameDurationSeconds]);
 
   useEffect(() => {
     if (!initializedRef.current) {
@@ -303,7 +304,7 @@ export default function WordForge({ style }) {
     if (timer === 0 && !gameOverTriggeredRef.current) {
       handleGameOverPrep();
     } else if (isGameReady && !gameOver) {
-      const interval = setInterval(() => setTimer((prev) => prev - 1), 750);
+      const interval = setInterval(() => setTimer((prev) => Math.max(0, prev - 1)), 1000);
       return () => clearInterval(interval);
     }
   }, [timer, isGameReady, gameOver, handleGameOverPrep]);
@@ -543,7 +544,7 @@ export default function WordForge({ style }) {
               <p className="text-[18px] md:text-[20px] font-orbitron text-pink-400 tracking-wider h-[28px] md:h-[32px]">
                 {countdown === null && (
                   <>
-                    {timer.toString().padStart(2, "0")}
+                    {formatTime(timer)}
                     <span className="text-pink-400 text-[14px] md:text-[16px]">-vir</span>
                   </>
                 )}

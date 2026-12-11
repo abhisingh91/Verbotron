@@ -18,7 +18,7 @@ The answer must match both the thread and context and must not repeat the starte
 Reply ONLY with "1" if valid, otherwise "0".
 `;
 
-export default function WordVerse({ thread }) {
+export default function WordVerse({ thread, gameDurationSeconds = 300 }) {
   const [clues, setClues] = useState([]);
   const [remainingIndices, setRemainingIndices] = useState([]);
   const [currentPair, setCurrentPair] = useState(["", ""]);
@@ -27,7 +27,8 @@ export default function WordVerse({ thread }) {
   const [isCorrect, setIsCorrect] = useState(null);
   const [correctAnswer, setCorrectAnswer] = useState("");
   const [score, setScore] = useState(0);
-  const [timer, setTimer] = useState(300);
+  const [timer, setTimer] = useState(gameDurationSeconds);
+  const formatTime = (seconds) => `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
   const [gameOver, setGameOver] = useState(false);
   const [serialCount, setSerialCount] = useState(1);
   const [isGameReady, setIsGameReady] = useState(false);
@@ -197,7 +198,7 @@ export default function WordVerse({ thread }) {
   }, [input, isCorrect, currentPair, currentContext, thread, serialCount, setNextPair]);
 
   const handleReset = useCallback(() => {
-    setTimer(60);
+    setTimer(gameDurationSeconds);
     setScore(0);
     setSerialCount(1);
     setGameOver(false);
@@ -216,7 +217,7 @@ export default function WordVerse({ thread }) {
     setLoadProgress(0);
     initializedRef.current = false;
     initialize();
-  }, [initialize]);
+  }, [initialize, gameDurationSeconds]);
 
   useEffect(() => {
     if (!initializedRef.current) {
@@ -245,7 +246,7 @@ export default function WordVerse({ thread }) {
     if (timer === 0 && !gameOverTriggeredRef.current) {
       handleGameOverPrep();
     } else if (isGameReady && !gameOver) {
-      const interval = setInterval(() => setTimer((prev) => prev - 1), 750);
+      const interval = setInterval(() => setTimer((prev) => Math.max(0, prev - 1)), 1000);
       return () => clearInterval(interval);
     }
   }, [timer, isGameReady, gameOver, handleGameOverPrep]);
@@ -477,7 +478,7 @@ export default function WordVerse({ thread }) {
           <div className="w-[40%] md:w-1/4 lg:w-2/5 sm:max-w-[200px] md:max-w-[300px]">
             <div className="bg-gray-950 bg-opacity-50 border-2 border-b-0 border-green-900 rounded-t-sm p-2 flex justify-center items-center shadow-[0_0_10px_rgba(0,0,0,0.3)]">
               <p className="text-[18px] md:text-[20px] font-orbitron text-green-400 tracking-wider h-[28px] md:h-[32px]">
-                {countdown === null && timer.toString().padStart(2, "0")}
+                {countdown === null && formatTime(timer)}
                 {countdown === null && (
                   <span className="text-green-400 text-[14px] md:text-[16px]">-vir</span>
                 )}
