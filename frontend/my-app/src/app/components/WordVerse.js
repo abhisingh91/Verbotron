@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
-import { createAIChat } from "../lib/askAI";
+import { createAIChat, isAIAnswerPositive } from "../lib/askAI";
 
 const initialPrompt = `
 You are an expert vocabulary game evaluator.
@@ -56,18 +56,9 @@ export default function WordVerse({ thread, gameDurationSeconds = 300 }) {
     setIsGameReady(false);
     setLoadProgress(0);
     try {
-      await new Promise((resolve) => setTimeout(resolve, getRandomInterval(150, 300)));
-      setLoadProgress(generateRandomProgress(0, 20)); // 5-20%
-      await new Promise((resolve) => setTimeout(resolve, getRandomInterval(100, 250)));
-      setLoadProgress(generateRandomProgress(20, 40)); // 25-40%
+      setLoadProgress(20);
       chatRef.current = createAIChat(initialPrompt);
-      await new Promise((resolve) => setTimeout(resolve, getRandomInterval(200, 350)));
-      setLoadProgress(generateRandomProgress(40, 60));
-      await new Promise((resolve) => setTimeout(resolve, getRandomInterval(150, 300)));
-      setLoadProgress(generateRandomProgress(60, 80)); // 65-80%
-
-      await new Promise((resolve) => setTimeout(resolve, getRandomInterval(100, 200)));
-      setLoadProgress(generateRandomProgress(80, 90)); // 85-90%
+      setLoadProgress(45);
       const res = await fetch("/data/wordVerse.json", { cache: "no-store" });
       if (!res.ok) throw new Error("Failed to fetch clues");
       const vocabData = await res.json();
@@ -76,17 +67,11 @@ export default function WordVerse({ thread, gameDurationSeconds = 300 }) {
         Array.from({ length: vocabData[thread].length }, (_, i) => i)
       );
 
-      await new Promise((resolve) => setTimeout(resolve, getRandomInterval(200, 400)));
       setLoadProgress(100);
-      await new Promise((resolve) => setTimeout(resolve, 800));
       setCountdown(3);
     } catch (error) {
       console.error("Error initializing:", error);
-      await new Promise((resolve) => setTimeout(resolve, getRandomInterval(150, 300)));
-      setLoadProgress(generateRandomProgress(loadProgress, 90));
-      await new Promise((resolve) => setTimeout(resolve, getRandomInterval(100, 200)));
       setLoadProgress(100);
-      await new Promise((resolve) => setTimeout(resolve, 800));
       setCountdown(3);
     }
   }, [thread]);
@@ -139,11 +124,13 @@ export default function WordVerse({ thread, gameDurationSeconds = 300 }) {
     const expectedWord = matchingClue?.answer || "";
 
     try {
-      const checkResponse = await chatRef.current.sendMessage(
-        `Check: Thread: "${thread}" | Starter: "${currentPair[0]}" | Input: "${input}" | Context: "${currentContext}"`
-      );
-      const aiReply = (await checkResponse.response.text()).trim();
-      const isAnswerCorrect = aiReply === "1";
+      const normalizedInput = input.trim().toLocaleLowerCase().replace(/[.!?]+$/, "");
+      const normalizedAnswer = expectedWord.trim().toLocaleLowerCase();
+      const isAnswerCorrect = normalizedInput === normalizedAnswer
+        ? true
+        : isAIAnswerPositive(await (await chatRef.current.sendMessage(
+            `Check: Thread: "${thread}" | Starter: "${currentPair[0]}" | Reference answer (not exclusive): "${expectedWord}" | Input: "${input}" | Context: "${currentContext}"`
+          )).response.text());
 
       setIsCorrect(isAnswerCorrect);
       setCorrectAnswer(expectedWord);
@@ -178,7 +165,7 @@ export default function WordVerse({ thread, gameDurationSeconds = 300 }) {
           serial: serialCount,
           starter: currentPair[0],
           input,
-          result: "Missed",
+          result: "Error",
           correctAnswer: expectedWord,
           context: currentContext,
           time: timeString,
@@ -604,20 +591,20 @@ export default function WordVerse({ thread, gameDurationSeconds = 300 }) {
                   value={input}
                   onChange={(e) => {
                     const value = e.target.value;
-                    if (/^[a-zA-Z]*$/.test(value) && value.length <= 20) {
+                    if (/^[\p{L}\p{M}\s'-]*$/u.test(value) && value.length <= 40) {
                       setInput(value);
                       setCurrentPair((prev) => [prev[0], value]);
                     }
                   }}
                   onKeyPress={(e) => e.key === "Enter" && handleSubmit()}
-                  disabled={isCorrect !== null || countdown !== null}
+                  disabled={isCorrect !== null || loading || countdown !== null}
                   spellCheck={false}
                   className="w-full p-2.5 md:p-3 text-[16px] md:text-xl bg-gray-800 border border-green-900 rounded-sm text-gray-200 focus:outline-none focus:ring-0 focus:border-green-500"
                   placeholder={countdown === null ? `Enter ${thread === "ally" ? "ally" : "rival"}...` : ""}
                 />
                 <button
                   onClick={handleSubmit}
-                  disabled={!input.trim() || isCorrect !== null || countdown !== null}
+                  disabled={!input.trim() || isCorrect !== null || loading || countdown !== null}
                   className="w-14 h-12 bg-green-700 rounded-sm flex items-center justify-center text-white hover:bg-green-600 disabled:bg-gray-600 transition-all cursor-default"
                 >
                   <svg

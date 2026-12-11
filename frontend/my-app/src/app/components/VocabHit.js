@@ -2,11 +2,11 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
-import { createAIChat } from "../lib/askAI";
+import { createAIChat, isAIAnswerPositive } from "../lib/askAI";
 
 const initialPrompt = `
 You are an AI assistant for a vocabulary game with three tasks:
-1. **Check Answer**: For a clue "{clue}", user input "{input}", and category "{category}" (emotions: feelings, actions: verbs, general: others), reply "1" if the input matches the clue's meaning or is a proper synonym, fits the category, and isn’t in the clue; reply "0" otherwise. Use standard English, ignore case, be precise.
+1. **Check Answer**: For a clue "{clue}", user input "{input}", and category "{category}" (emotions: feelings, actions: verbs, general: others), reply "1" if the input matches the clue's meaning or is a proper synonym, fits the category, and isn’t in the clue; reply "0" otherwise. Accept genuine synonyms and inflected forms with the same meaning. Ignore capitalization and surrounding punctuation. Do not reject a valid answer merely because it is not the exact target word. Reply with only 1 or 0.
 2. **Generate Sentences**: For a list of words "{word1},{word2},...,{wordN}" and category "{category}", return a list of short, simple sentences (5-8 words each) using each word, fitting the category, in the format "sentence1|sentence2|...|sentenceN".
 `;
 
@@ -149,12 +149,13 @@ export default function VocabHit({ category, gameDurationSeconds = 300 }) {
       const now = new Date();
       const timeString = `${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}`;
 
-      const checkResponse = await chatRef.current.sendMessage(
-        `Check Answer: Clue: "${currentClue.clue}", Input: "${input}", Category: "${category}"`
-      );
-
-      const aiReply = (await checkResponse.response.text()).trim();
-      const isAnswerCorrect = aiReply === "1";
+      const normalizedInput = input.trim().toLocaleLowerCase().replace(/[.!?]+$/, "");
+      const normalizedAnswer = currentClue.word.trim().toLocaleLowerCase();
+      const isAnswerCorrect = normalizedInput === normalizedAnswer
+        ? true
+        : isAIAnswerPositive(await (await chatRef.current.sendMessage(
+            `Check Answer: Clue: "${currentClue.clue}", Input: "${input}", Category: "${category}"`
+          )).response.text());
       setIsCorrect(isAnswerCorrect);
       setCorrectAnswer(currentClue.word);
 
@@ -581,7 +582,7 @@ export default function VocabHit({ category, gameDurationSeconds = 300 }) {
                   value={countdown === null ? input : ""}
                   onChange={(e) => {
                     const value = e.target.value;
-                    if (value.length <= 20) setInput(value);
+                    if (value.length <= 40) setInput(value);
                   }}
                   onKeyPress={(e) => e.key === "Enter" && handleSubmit()}
                   disabled={loading || isCorrect !== null || countdown !== null}
