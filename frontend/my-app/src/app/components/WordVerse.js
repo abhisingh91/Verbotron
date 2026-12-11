@@ -148,7 +148,7 @@ export default function WordVerse({ thread }) {
       const checkResponse = await chatRef.current.sendMessage(
         `Check: Thread: "${thread}" | Starter: "${currentPair[0]}" | Input: "${input}" | Context: "${currentContext}"`
       );
-      const aiReply = await checkResponse.response.text().trim();
+      const aiReply = (await checkResponse.response.text()).trim();
       const isAnswerCorrect = aiReply === "1";
 
       setIsCorrect(isAnswerCorrect);
