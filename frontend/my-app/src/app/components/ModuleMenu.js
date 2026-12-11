@@ -12,6 +12,8 @@ const ModuleMenu = ({
   style,
   category,
   thread,
+  gameDurationSeconds,
+  handleDurationChange,
   handleDifficultyChange,
   handleStyleChange,
   handleCategoryChange,
@@ -139,8 +141,36 @@ const ModuleMenu = ({
     );
   };
 
+  const gameSelected =
+    (selectedMode === "vocabHit" && Boolean(category)) ||
+    (selectedMode === "missingWord" && Boolean(difficulty)) ||
+    (selectedMode === "wordForge" && Boolean(style)) ||
+    (selectedMode === "wordVerse" && Boolean(thread));
+
   return (
     <div className="relative flex flex-col justify-center items-center py-6 min-h-[450px] text-white overflow-hidden">
+      {!gameSelected && (
+        <div className="w-[80%] max-w-3xl mb-5 flex flex-col sm:flex-row items-center justify-center gap-3 rounded-sm border border-gray-700 bg-gray-950/50 p-3">
+          <span className="font-roboto-mono text-xs sm:text-sm text-gray-300">SESSION LENGTH</span>
+          <div className="flex flex-wrap justify-center gap-2">
+            {[60, 180, 300, 600].map((seconds) => (
+              <button
+                key={seconds}
+                type="button"
+                onClick={() => handleDurationChange(seconds)}
+                aria-pressed={gameDurationSeconds === seconds}
+                className={`px-3 py-1.5 border rounded-sm text-xs sm:text-sm font-roboto-mono transition-colors ${
+                  gameDurationSeconds === seconds
+                    ? "border-violet-400 text-violet-200 bg-violet-900/40"
+                    : "border-gray-700 text-gray-400 hover:border-gray-500"
+                }`}
+              >
+                {seconds / 60} min
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <motion.div
         key={
           selectedMode
@@ -218,13 +248,13 @@ const ModuleMenu = ({
             </motion.div>
           </>
         ) : selectedMode === "vocabHit" ? (
-          <VocabHit category={category} />
+          <VocabHit category={category} gameDurationSeconds={gameDurationSeconds} />
         ) : selectedMode === "missingWord" ? (
-          <MissingWord difficulty={difficulty} />
+          <MissingWord difficulty={difficulty} gameDurationSeconds={gameDurationSeconds} />
         ) : selectedMode === "wordForge" ? (
-          <WordForge style={style} />
+          <WordForge style={style} gameDurationSeconds={gameDurationSeconds} />
         ) : (
-          <WordVerse thread={thread} />
+          <WordVerse thread={thread} gameDurationSeconds={gameDurationSeconds} />
         )}
       </motion.div>
     </div>
