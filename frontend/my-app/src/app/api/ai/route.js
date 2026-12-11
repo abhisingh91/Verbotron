@@ -17,7 +17,7 @@ export async function POST(request) {
 
     const recommendedModel = "gemini-3.5-flash-lite";
     const configuredModel = process.env.GEMINI_MODEL;
-    const modelsToTry = [...new Set([configuredModel, recommendedModel].filter(Boolean))];
+    const modelsToTry = [...new Set([recommendedModel, configuredModel].filter(Boolean))];
     let response;
     let data;
 
@@ -39,8 +39,8 @@ export async function POST(request) {
       if (response.ok) break;
 
       const modelUnavailable = /model|not found|no longer available|not supported/i.test(data?.error?.message || "");
-      const hasFallback = model !== recommendedModel && modelsToTry.includes(recommendedModel);
-      if (!modelUnavailable || !hasFallback) break;
+      const hasNextModel = modelsToTry.indexOf(model) < modelsToTry.length - 1;
+      if (!modelUnavailable || !hasNextModel) break;
 
       console.warn(`Configured Gemini model "${model}" unavailable; retrying with ${recommendedModel}.`);
     }
