@@ -165,7 +165,7 @@ export default function WordVerse({ thread, gameDurationSeconds = 300 }) {
           serial: serialCount,
           starter: currentPair[0],
           input,
-          result: "Missed",
+          result: "Error",
           correctAnswer: expectedWord,
           context: currentContext,
           time: timeString,
@@ -591,20 +591,20 @@ export default function WordVerse({ thread, gameDurationSeconds = 300 }) {
                   value={input}
                   onChange={(e) => {
                     const value = e.target.value;
-                    if (/^[a-zA-Z]*$/.test(value) && value.length <= 20) {
+                    if (/^[\\p{L}\\p{M}\\s'-]*$/u.test(value) && value.length <= 40) {
                       setInput(value);
                       setCurrentPair((prev) => [prev[0], value]);
                     }
                   }}
                   onKeyPress={(e) => e.key === "Enter" && handleSubmit()}
-                  disabled={isCorrect !== null || countdown !== null}
+                  disabled={isCorrect !== null || loading || countdown !== null}
                   spellCheck={false}
                   className="w-full p-2.5 md:p-3 text-[16px] md:text-xl bg-gray-800 border border-green-900 rounded-sm text-gray-200 focus:outline-none focus:ring-0 focus:border-green-500"
                   placeholder={countdown === null ? `Enter ${thread === "ally" ? "ally" : "rival"}...` : ""}
                 />
                 <button
                   onClick={handleSubmit}
-                  disabled={!input.trim() || isCorrect !== null || countdown !== null}
+                  disabled={!input.trim() || isCorrect !== null || loading || countdown !== null}
                   className="w-14 h-12 bg-green-700 rounded-sm flex items-center justify-center text-white hover:bg-green-600 disabled:bg-gray-600 transition-all cursor-default"
                 >
                   <svg
