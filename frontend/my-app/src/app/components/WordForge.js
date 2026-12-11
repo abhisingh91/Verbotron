@@ -29,7 +29,6 @@ export default function WordForge({ style, gameDurationSeconds = 300 }) {
   const [round, setRound] = useState(1);
   const [score, setScore] = useState(0);
   const [timer, setTimer] = useState(gameDurationSeconds);
-  const formatTime = (seconds) => `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
   const [gameOver, setGameOver] = useState(false);
   const [isGameReady, setIsGameReady] = useState(false);
   const [showTransition, setShowTransition] = useState(false);
@@ -196,7 +195,7 @@ export default function WordForge({ style, gameDurationSeconds = 300 }) {
       setTimeout(() => {
         setRound((prev) => prev + 1);
         setNextChallenge();
-      }, 800);
+      }, 350);
     } catch (error) {
       console.error("Error checking sentence:", error);
       setRoundResults((prev) => [
