@@ -113,7 +113,7 @@ export default function VocabHit({ category }) {
         await new Promise((resolve) => setTimeout(resolve, getRandomInterval(100, 200)));
         currentProgress = generateRandomProgress(currentProgress, 75);
         setLoadProgress(currentProgress);
-        const sentences = (await sentenceResponse.response.text().trim()).split("|");
+        const sentences = ((await sentenceResponse.response.text()).trim()).split("|");
         setRoundResults((prev) =>
           prev.map((r, i) => ({
             ...r,
@@ -187,7 +187,7 @@ export default function VocabHit({ category }) {
         }
       }
 
-      const aiReply = await checkResponse.response.text().trim();
+      const aiReply = (await checkResponse.response.text()).trim();
       const isAnswerCorrect = aiReply === "1";
       setIsCorrect(isAnswerCorrect);
       setCorrectAnswer(currentClue.word);
