@@ -124,14 +124,13 @@ export default function WordVerse({ thread, gameDurationSeconds = 300 }) {
     const expectedWord = matchingClue?.answer || "";
 
     try {
-      const checkResponse = await chatRef.current.sendMessage(
-        `Check: Thread: "${thread}" | Starter: "${currentPair[0]}" | Reference answer (not exclusive): "${expectedWord}" | Input: "${input}" | Context: "${currentContext}"`
-      );
-      const aiReply = (await checkResponse.response.text()).trim();
       const normalizedInput = input.trim().toLocaleLowerCase().replace(/[.!?]+$/, "");
       const normalizedAnswer = expectedWord.trim().toLocaleLowerCase();
-      const isAnswerCorrect =
-        normalizedInput === normalizedAnswer || isAIAnswerPositive(aiReply);
+      const isAnswerCorrect = normalizedInput === normalizedAnswer
+        ? true
+        : isAIAnswerPositive(await (await chatRef.current.sendMessage(
+            `Check: Thread: "${thread}" | Starter: "${currentPair[0]}" | Reference answer (not exclusive): "${expectedWord}" | Input: "${input}" | Context: "${currentContext}"`
+          )).response.text());
 
       setIsCorrect(isAnswerCorrect);
       setCorrectAnswer(expectedWord);
