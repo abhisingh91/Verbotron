@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { createAIChat } from "../lib/askAI";
 
 const initialPrompt = `
 You are an AI assistant for a vocabulary game with three tasks:
@@ -36,9 +36,6 @@ export default function VocabHit({ category }) {
   const logLargeRef = useRef(null);
   const logSmallRef = useRef(null);
 
-  const genAI = new GoogleGenerativeAI(process.env.NEXT_PUBLIC_GEMINI_API_KEY);
-  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
   const generateRandomProgress = (current, max = 90) => {
     const increment = Math.floor(Math.random() * 15) + 5;
     const next = current + increment;
@@ -59,25 +56,10 @@ export default function VocabHit({ category }) {
       await new Promise((resolve) => setTimeout(resolve, getRandomInterval(100, 250)));
       currentProgress = generateRandomProgress(currentProgress, 40);
       setLoadProgress(currentProgress);
-      const chat = await model.startChat({
-        history: [{ role: "user", parts: [{ text: initialPrompt }] }],
-      });
-      chatRef.current = chat;
-
+      chatRef.current = createAIChat(initialPrompt);
       await new Promise((resolve) => setTimeout(resolve, getRandomInterval(200, 350)));
       currentProgress = generateRandomProgress(currentProgress, 60);
       setLoadProgress(currentProgress);
-      try {
-        const testResponse = await chat.sendMessage(
-          `Check Answer: Clue: "feeling of joy", Input: "happiness", Category: "emotions"`
-        );
-        const testReply = await testResponse.response.text().trim();
-        if (testReply !== "1" && testReply !== "0") {
-          console.warn("Chat test failed:", testReply);
-        }
-      } catch (error) {
-        console.warn("Test call failed, proceeding:", error);
-      }
 
       await new Promise((resolve) => setTimeout(resolve, getRandomInterval(150, 300)));
       currentProgress = generateRandomProgress(currentProgress, 80);
@@ -131,7 +113,7 @@ export default function VocabHit({ category }) {
         await new Promise((resolve) => setTimeout(resolve, getRandomInterval(100, 200)));
         currentProgress = generateRandomProgress(currentProgress, 75);
         setLoadProgress(currentProgress);
-        const sentences = (await sentenceResponse.response.text().trim()).split("|");
+        const sentences = ((await sentenceResponse.response.text()).trim()).split("|");
         setRoundResults((prev) =>
           prev.map((r, i) => ({
             ...r,
@@ -205,7 +187,7 @@ export default function VocabHit({ category }) {
         }
       }
 
-      const aiReply = await checkResponse.response.text().trim();
+      const aiReply = (await checkResponse.response.text()).trim();
       const isAnswerCorrect = aiReply === "1";
       setIsCorrect(isAnswerCorrect);
       setCorrectAnswer(currentClue.word);

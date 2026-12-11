@@ -1,27 +1,22 @@
 "use client";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { createAIChat } from "../lib/askAI";
 
 const initialPrompt = `
-You are an AI expert for a word game. Task: Check if "{input}" is valid for thread "{thread}" ("Ally" or "Rival"), starter "{starter}", and context "{context}" ("direct" or "twist"). Reply "1" for valid, "0" for invalid. Ignore case, use standard English.
+You are an expert vocabulary game evaluator.
 
-Rules:
-- "Ally": Input must be a synonym or same category as starter, matching context.
-  - "direct": Physical/literal meaning (e.g., "glow" → "shine" = 1, "radiance" = 0).
-  - "twist": Figurative/abstract meaning (e.g., "glow" → "radiance" = 1, "shine" = 0).
-- "Rival": Input must be an opposite or contrast to starter, matching context.
-  - "direct": Physical/literal opposite (e.g., "hot" → "cold" = 1, "dull" = 0).
-  - "twist": Figurative/abstract contrast (e.g., "hot" → "dull" = 1, "cold" = 0).
-- Context is strict. No overlap between direct/twist. Input cannot match starter.
+Threads:
+- ally: Accept a synonym or closely related word.
+- rival: Accept an antonym or clear contrast.
 
-Examples:
-- "Ally", "bright", "direct": "clear" = 1, "smart" = 0.
-- "Ally", "bright", "twist": "smart" = 1, "clear" = 0.
-- "Rival", "bright", "direct": "dark" = 1, "dull" = 0.
-- "Rival", "bright", "twist": "dull" = 1, "dark" = 0.
+Contexts:
+- literal: Ordinary, direct meaning.
+- figurative: Abstract or metaphorical meaning.
 
-Reply only "1" or "0".`;
+The answer must match both the thread and context and must not repeat the starter word.
+Reply ONLY with "1" if valid, otherwise "0".
+`;
 
 export default function WordVerse({ thread }) {
   const [clues, setClues] = useState([]);
@@ -48,9 +43,6 @@ export default function WordVerse({ thread }) {
   const logLargeRef = useRef(null);
   const logSmallRef = useRef(null);
 
-  const genAI = new GoogleGenerativeAI(process.env.NEXT_PUBLIC_GEMINI_API_KEY);
-  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
   const generateRandomProgress = (current, max = 90) => {
     const increment = Math.floor(Math.random() * 15) + 5; // Random 5-20%
     return Math.min(current + increment, max);
@@ -67,21 +59,9 @@ export default function WordVerse({ thread }) {
       setLoadProgress(generateRandomProgress(0, 20)); // 5-20%
       await new Promise((resolve) => setTimeout(resolve, getRandomInterval(100, 250)));
       setLoadProgress(generateRandomProgress(20, 40)); // 25-40%
-      const chat = await model.startChat({
-        history: [{ role: "user", parts: [{ text: initialPrompt }] }],
-      });
-      chatRef.current = chat;
-
+      chatRef.current = createAIChat(initialPrompt);
       await new Promise((resolve) => setTimeout(resolve, getRandomInterval(200, 350)));
-      setLoadProgress(generateRandomProgress(40, 60)); // 45-60%
-      const testResponse = await chat.sendMessage(
-        `Check: Thread: "Ally" | Starter: "glow" | Input: "shine" | Context: "direct"`
-      );
-      const testReply = await testResponse.response.text().trim();
-      if (testReply !== "1" && testReply !== "0") {
-        console.error("Chat test failed:", testReply);
-        throw new Error("Chat initialization failed");
-      }
+      setLoadProgress(generateRandomProgress(40, 60));
       await new Promise((resolve) => setTimeout(resolve, getRandomInterval(150, 300)));
       setLoadProgress(generateRandomProgress(60, 80)); // 65-80%
 
@@ -168,7 +148,7 @@ export default function WordVerse({ thread }) {
       const checkResponse = await chatRef.current.sendMessage(
         `Check: Thread: "${thread}" | Starter: "${currentPair[0]}" | Input: "${input}" | Context: "${currentContext}"`
       );
-      const aiReply = await checkResponse.response.text().trim();
+      const aiReply = (await checkResponse.response.text()).trim();
       const isAnswerCorrect = aiReply === "1";
 
       setIsCorrect(isAnswerCorrect);
