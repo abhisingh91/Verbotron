@@ -19,7 +19,6 @@ export default function VocabHit({ category, gameDurationSeconds = 300 }) {
   const [correctAnswer, setCorrectAnswer] = useState("");
   const [score, setScore] = useState(0);
   const [timer, setTimer] = useState(gameDurationSeconds);
-  const formatTime = (seconds) => `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
   const [gameOver, setGameOver] = useState(false);
   const [serialCount, setSerialCount] = useState(1);
   const [isGameReady, setIsGameReady] = useState(false);
@@ -180,7 +179,7 @@ export default function VocabHit({ category, gameDurationSeconds = 300 }) {
         setSerialCount((prev) => prev + 1);
         setNextClue();
         setLoading(false);
-      }, 800);
+      }, 350);
     } catch (error) {
       console.error("Chat error:", error);
       setIsCorrect(false);
