@@ -29,7 +29,6 @@ export default function WordVerse({ thread, gameDurationSeconds = 300 }) {
   const [correctAnswer, setCorrectAnswer] = useState("");
   const [score, setScore] = useState(0);
   const [timer, setTimer] = useState(gameDurationSeconds);
-  const formatTime = (seconds) => `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
   const [gameOver, setGameOver] = useState(false);
   const [serialCount, setSerialCount] = useState(1);
   const [isGameReady, setIsGameReady] = useState(false);
@@ -188,7 +187,8 @@ export default function WordVerse({ thread, gameDurationSeconds = 300 }) {
       setTimeout(() => {
         setSerialCount((prev) => prev + 1);
         setNextPair();
-      }, 800);
+        setLoading(false);
+      }, 350);
     }
   }, [input, isCorrect, currentPair, currentContext, thread, serialCount, loading, setNextPair]);
 
@@ -473,7 +473,7 @@ export default function WordVerse({ thread, gameDurationSeconds = 300 }) {
           <div className="w-[40%] md:w-1/4 lg:w-2/5 sm:max-w-[200px] md:max-w-[300px]">
             <div className="bg-gray-950 bg-opacity-50 border-2 border-b-0 border-green-900 rounded-t-sm p-2 flex justify-center items-center shadow-[0_0_10px_rgba(0,0,0,0.3)]">
               <p className="text-[18px] md:text-[20px] font-orbitron text-green-400 tracking-wider h-[28px] md:h-[32px]">
-                {countdown === null && formatTime(timer)}
+                {countdown === null && timer}
                 {countdown === null && (
                   <span className="text-green-400 text-[14px] md:text-[16px]">-vir</span>
                 )}
